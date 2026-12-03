@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: shanzi-updater
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        value: shanzi2026
+      - key: PYTHON_VERSION
+        value: 3.8.18

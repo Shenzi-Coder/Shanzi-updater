@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>پنل مدیریت - Shanzi Assist</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Tahoma', sans-serif;
+            background: #14142b;
+            color: #e8e8f0;
+            padding: 20px;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #1e1e3a;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .topbar h1 { color: #a855f7; font-size: 20px; }
+        .topbar a {
+            color: #ef4444;
+            text-decoration: none;
+            font-size: 13px;
+        }
+        .card {
+            background: #1e1e3a;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+            border: 1px solid #3d3d5c;
+        }
+        .card h2 {
+            color: #a855f7;
+            font-size: 18px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #3d3d5c;
+            padding-bottom: 12px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #8888a0;
+            font-size: 13px;
+        }
+        input[type="text"], input[type="file"], textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: #2d2d4d;
+            border: 1px solid #3d3d5c;
+            border-radius: 8px;
+            color: #e8e8f0;
+            font-size: 14px;
+            margin-bottom: 14px;
+        }
+        textarea { min-height: 80px; resize: vertical; }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        .btn {
+            background: #7c3aed;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn:hover { background: #9333ea; }
+        .btn-danger { background: #ef4444; }
+        .btn-danger:hover { background: #dc2626; }
+        .flash {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+        .flash.error { background: #ef4444; color: white; }
+        .flash.success { background: #22c55e; color: white; }
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #2d2d4d;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .file-info {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        .file-size { color: #8888a0; }
+        form { margin: 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="topbar">
+            <h1>🔧 پنل مدیریت Shanzi Assist</h1>
+            <a href="{{ url_for('admin_logout') }}">🚪 خروج</a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for cat, msg in messages %}
+                <div class="flash {{ cat }}">{{ msg }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- آپلود فایل -->
+        <div class="card">
+            <h2>📤 آپلود فایل جدید</h2>
+            <form method="POST" action="{{ url_for('admin_upload') }}"
+                  enctype="multipart/form-data">
+                <label>فایل (zip/exe/msi/7z/rar):</label>
+                <input type="file" name="file" required accept=".zip,.exe,.msi,.7z,.rar">
+                <button type="submit" class="btn">آپلود</button>
+            </form>
+        </div>
+
+        <!-- تنظیم نسخه -->
+        <div class="card">
+            <h2>⚙️ تنظیم نسخه</h2>
+            <form method="POST" action="{{ url_for('admin_update_version') }}">
+                <label>شماره نسخه (مثلاً 3.1.1):</label>
+                <input type="text" name="version" value="{{ version.version }}"
+                       placeholder="3.1.1" required>
+
+                <label>توضیحات انتشار:</label>
+                <textarea name="notes" placeholder="رفع باگ...">{{ version.release_notes }}</textarea>
+
+                <button type="submit" class="btn">ذخیره</button>
+            </form>
+        </div>
+
+        <!-- فایل‌های موجود -->
+        <div class="card">
+            <h2>📁 فایل‌های موجود</h2>
+            {% if files %}
+                {% for f in files %}
+                <div class="file-item">
+                    <div class="file-info">
+                        <div>{{ f.name }}</div>
+                        <div class="file-size">
+                            {{ "%.2f"|format(f.stat().st_size / 1024 / 1024) }} MB
+                        </div>
+                    </div>
+                    <form method="POST"
+                          action="{{ url_for('admin_delete', filename=f.name) }}"
+                          onsubmit="return confirm('حذف شود؟');">
+                        <button type="submit" class="btn btn-danger">حذف</button>
+                    </form>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color: #8888a0;">فایلی وجود ندارد</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shanzi Assist - مرکز به‌روزرسانی</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Tahoma', 'Segoe UI', sans-serif;
+            background: #14142b;
+            color: #e8e8f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+        header h1 { font-size: 32px; margin-bottom: 8px; }
+        header p { opacity: 0.9; font-size: 14px; }
+        .card {
+            background: #1e1e3a;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+            border: 1px solid #3d3d5c;
+        }
+        .card h2 {
+            color: #a855f7;
+            font-size: 18px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #3d3d5c;
+            padding-bottom: 12px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #2d2d4d;
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-row .label { color: #8888a0; }
+        .info-row .value {
+            color: #e8e8f0;
+            font-family: 'Courier New', monospace;
+            direction: ltr;
+        }
+        .version-badge {
+            display: inline-block;
+            background: #22c55e;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #2d2d4d;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .file-item .name {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+        .file-item .size {
+            color: #8888a0;
+            font-size: 12px;
+        }
+        .btn {
+            display: inline-block;
+            background: #7c3aed;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: #9333ea; }
+        .btn-sm { padding: 6px 14px; font-size: 13px; }
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #8888a0;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #8888a0;
+            font-size: 12px;
+        }
+        footer a { color: #a855f7; text-decoration: none; }
+        .api-box {
+            background: #14142b;
+            border: 1px solid #3d3d5c;
+            border-radius: 8px;
+            padding: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #22c55e;
+            direction: ltr;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ Shanzi Assist</h1>
+            <p>مرکز به‌روزرسانی و دانلود نسخه‌ها</p>
+        </header>
+
+        <div class="card">
+            <h2>📦 نسخه فعلی</h2>
+            <div class="info-row">
+                <span class="label">نسخه:</span>
+                <span class="value">
+                    <span class="version-badge">v{{ version.version }}</span>
+                </span>
+            </div>
+            <div class="info-row">
+                <span class="label">تاریخ انتشار:</span>
+                <span class="value">{{ version.released_at or 'نامشخص' }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">توضیحات:</span>
+                <span class="value">{{ version.release_notes or 'بدون توضیح' }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">حجم:</span>
+                <span class="value">{{ version.size_mb }} MB</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Checksum:</span>
+                <span class="value">{{ version.checksum or 'نامشخص' }}</span>
+            </div>
+            {% if version.download_url %}
+            <div style="margin-top: 16px; text-align: center;">
+                <a href="{{ version.download_url }}" class="btn">
+                    ⬇️ دانلود نسخه {{ version.version }}
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2>🔗 API برای برنامه</h2>
+            <p style="color: #8888a0; margin-bottom: 12px; font-size: 13px;">
+                برنامه Shanzi Assist این آدرس را برای بررسی آپدیت صدا می‌زند:
+            </p>
+            <div class="api-box">
+                https://avanews.onrender.com/shanzi/version.json
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📁 همه فایل‌ها</h2>
+            {% if files %}
+                {% for f in files %}
+                <div class="file-item">
+                    <div>
+                        <div class="name">{{ f.name }}</div>
+                        <div class="size">
+                            {{ "%.2f"|format(f.stat().st_size / 1024 / 1024) }} MB
+                        </div>
+                    </div>
+                    <a href="{{ url_for('download', filename=f.name) }}"
+                       class="btn btn-sm">دانلود</a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty">هنوز فایلی آپلود نشده</div>
+            {% endif %}
+        </div>
+
+        <footer>
+            Shanzi Assist © 2026 · Powered by Shenzi · Sponsored by Ava News<br>
+            <a href="/admin">پنل مدیریت</a>
+        </footer>
+    </div>
+</body>
+</html>
